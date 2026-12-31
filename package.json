@@ -1,6 +1,6 @@
 {
   "name": "@sudobility/music_types",
-  "version": "0.13.74",
+  "version": "0.13.75",
   "description": "TypeScript types and Zod schemas for the ScoreSmith music API - scores, generation contracts, project payloads",
   "type": "module",
   "sideEffects": false,
@@ -48,7 +48,7 @@
   },
   "devDependencies": {
     "@eslint/js": "~9.39.5",
-    "@sudobility/printing_core": "^0.1.1",
+    "@sudobility/printing": "^0.2.1",
     "@sudobility/types": "^1.11.3",
     "@typescript-eslint/eslint-plugin": "~8.72.0",
     "@typescript-eslint/parser": "~8.72.0",

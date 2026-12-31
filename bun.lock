@@ -6,7 +6,7 @@
       "name": "@sudobility/music_types",
       "devDependencies": {
         "@eslint/js": "~9.39.5",
-        "@sudobility/printing_core": "^0.1.1",
+        "@sudobility/printing": "^0.2.1",
         "@sudobility/types": "^1.11.3",
         "@typescript-eslint/eslint-plugin": "~8.72.0",
         "@typescript-eslint/parser": "~8.72.0",
@@ -227,7 +227,7 @@
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
-    "@sudobility/printing_core": ["@sudobility/printing_core@0.1.1", "https://npm.pkg.github.com/download/@sudobility/printing_core/0.1.1/07325cb431c32a730503240a82e90171eff4c5a9", { "peerDependencies": { "react": "^18.0.0 || ^19.0.0" } }, "sha512-DdaVXnOOETxjjFdr87KAcsN48dpjp9dbBOLqJHrC26JQJC9cKhiGCSl+6bjTubiVLScqlTIISTAj2qr6MpBPog=="],
+    "@sudobility/printing": ["@sudobility/printing@0.2.1", "https://npm.pkg.github.com/download/@sudobility/printing/0.2.1/5abfc865c22f41a3dfd7e5c239a6ab5ea8026a19", { "peerDependencies": { "react": "^18.0.0 || ^19.0.0" } }, "sha512-uHKPFpDjE+9Mh1Zi0ANZ5yi/F9ijZ8zlo/YsMMaxdXT9Xnfk8uC2+T6JH1M+QgU6uy8zk5oLXsPk1QWho+sKVQ=="],
 
     "@sudobility/types": ["@sudobility/types@1.11.3", "https://npm.pkg.github.com/download/@sudobility/types/1.11.3/b7f1501bb89ffdc505bf3114e8d65b55bf8bcee8", {}, "sha512-XswVTxAzl/44OKF45ZB6HN8gEDDsxSlHIjl0feed2JhKRrDtpToHApONa81D2g3s9y5rCyR8LVCjXI3HuBeGRQ=="],
 
