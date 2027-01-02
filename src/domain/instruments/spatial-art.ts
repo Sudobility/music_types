@@ -7,7 +7,7 @@
  * gutter. This draws a *played pose* — how the instrument actually sits when
  * held — as floating lines a listener walks through in the "Spatial" 3D
  * view. Authored data only: no `three`, no scene graph, nothing that assumes
- * a renderer. `@sudobility/music_spatial_core` is what turns this into an
+ * a renderer. `@sudobility/music_spatial/core` is what turns this into an
  * actual drawable geometry; this module only has to describe the shape.
  */
 

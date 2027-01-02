@@ -17,8 +17,9 @@
  *
  * Meters. The player stands (or sits) at the origin, on the floor (y = 0):
  * **+x is the player's right, +y is up, +z is forward, toward the audience.**
- * `buildScene` in music_spatial_core yaws every instrument to face the
- * listener, so a model authored this way faces the person walking the stage.
+ * `buildScene` in `@sudobility/music_spatial/core` yaws every instrument to
+ * face the listener, so a model authored this way faces the person walking
+ * the stage.
  *
  * ## Rotation conventions (`place`)
  *
@@ -45,13 +46,18 @@ export function rad(degrees: number): number {
   return (degrees * Math.PI) / 180;
 }
 
-export function merge(...groups: readonly (readonly SpatialStroke[])[]): Strokes {
+export function merge(
+  ...groups: readonly (readonly SpatialStroke[])[]
+): Strokes {
   const out: Strokes = [];
   for (const group of groups) for (const stroke of group) out.push(stroke);
   return out;
 }
 
-function mapPoints(strokes: readonly SpatialStroke[], f: (p: Vec3) => Vec3): Strokes {
+function mapPoints(
+  strokes: readonly SpatialStroke[],
+  f: (p: Vec3) => Vec3,
+): Strokes {
   return strokes.map((stroke) => stroke.map(f));
 }
 
@@ -59,28 +65,43 @@ function mapPoints(strokes: readonly SpatialStroke[], f: (p: Vec3) => Vec3): Str
 // Transforms
 // ---------------------------------------------------------------------------
 
-export function translate(strokes: readonly SpatialStroke[], [dx, dy, dz]: Vec3): Strokes {
+export function translate(
+  strokes: readonly SpatialStroke[],
+  [dx, dy, dz]: Vec3,
+): Strokes {
   return mapPoints(strokes, ([x, y, z]) => [x + dx, y + dy, z + dz]);
 }
 
-export function scale(strokes: readonly SpatialStroke[], s: number | Vec3): Strokes {
+export function scale(
+  strokes: readonly SpatialStroke[],
+  s: number | Vec3,
+): Strokes {
   const [sx, sy, sz] = typeof s === "number" ? [s, s, s] : s;
   return mapPoints(strokes, ([x, y, z]) => [x * sx, y * sy, z * sz]);
 }
 
-export function rotateX(strokes: readonly SpatialStroke[], degrees: number): Strokes {
+export function rotateX(
+  strokes: readonly SpatialStroke[],
+  degrees: number,
+): Strokes {
   const c = Math.cos(rad(degrees));
   const s = Math.sin(rad(degrees));
   return mapPoints(strokes, ([x, y, z]) => [x, y * c - z * s, y * s + z * c]);
 }
 
-export function rotateY(strokes: readonly SpatialStroke[], degrees: number): Strokes {
+export function rotateY(
+  strokes: readonly SpatialStroke[],
+  degrees: number,
+): Strokes {
   const c = Math.cos(rad(degrees));
   const s = Math.sin(rad(degrees));
   return mapPoints(strokes, ([x, y, z]) => [x * c + z * s, y, -x * s + z * c]);
 }
 
-export function rotateZ(strokes: readonly SpatialStroke[], degrees: number): Strokes {
+export function rotateZ(
+  strokes: readonly SpatialStroke[],
+  degrees: number,
+): Strokes {
   const c = Math.cos(rad(degrees));
   const s = Math.sin(rad(degrees));
   return mapPoints(strokes, ([x, y, z]) => [x * c - y * s, x * s + y * c, z]);
@@ -99,7 +120,10 @@ export interface Placement {
 }
 
 /** Scale, roll, pitch, yaw, then translate — see the module doc for signs. */
-export function place(strokes: readonly SpatialStroke[], placement: Placement): Strokes {
+export function place(
+  strokes: readonly SpatialStroke[],
+  placement: Placement,
+): Strokes {
   let out: Strokes = strokes as Strokes;
   if (placement.scale !== undefined) out = scale(out, placement.scale);
   if (placement.roll) out = rotateZ(out, placement.roll);
@@ -118,7 +142,12 @@ export function line(a: Vec3, b: Vec3): SpatialStroke {
 }
 
 /** A rectangle outline. `width` runs along the plane's first axis, `height` along its second. */
-export function rect(center: Vec3, width: number, height: number, plane: Plane): SpatialStroke {
+export function rect(
+  center: Vec3,
+  width: number,
+  height: number,
+  plane: Plane,
+): SpatialStroke {
   const [cx, cy, cz] = center;
   const w = width / 2;
   const h = height / 2;
@@ -182,7 +211,11 @@ export function ellipse(
     const a = Math.cos(t) * r1;
     const b = Math.sin(t) * r2;
     points.push(
-      axis === "y" ? [cx + a, cy, cz + b] : axis === "z" ? [cx + a, cy + b, cz] : [cx, cy + a, cz + b],
+      axis === "y"
+        ? [cx + a, cy, cz + b]
+        : axis === "z"
+          ? [cx + a, cy + b, cz]
+          : [cx, cy + a, cz + b],
     );
   }
   return points;
@@ -212,7 +245,8 @@ export function lathe(
   const segments = opts.segments ?? 24;
   const meridians = opts.meridians ?? 8;
   const out: Strokes = [];
-  for (const [r, y] of profile) if (r > 1e-6) out.push(ring([0, y, 0], r, "y", segments));
+  for (const [r, y] of profile)
+    if (r > 1e-6) out.push(ring([0, y, 0], r, "y", segments));
   for (let m = 0; m < meridians; m++) {
     const t = (Math.PI * 2 * m) / meridians;
     const c = Math.cos(t);
@@ -226,7 +260,11 @@ function sub(a: Vec3, b: Vec3): Vec3 {
   return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 }
 function cross(a: Vec3, b: Vec3): Vec3 {
-  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  return [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ];
 }
 function length(a: Vec3): number {
   return Math.hypot(a[0], a[1], a[2]);
@@ -239,7 +277,11 @@ export function distance(a: Vec3, b: Vec3): number {
   return length(sub(a, b));
 }
 export function lerp(a: Vec3, b: Vec3, t: number): Vec3 {
-  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  return [
+    a[0] + (b[0] - a[0]) * t,
+    a[1] + (b[1] - a[1]) * t,
+    a[2] + (b[2] - a[2]) * t,
+  ];
 }
 
 /**
@@ -248,9 +290,16 @@ export function lerp(a: Vec3, b: Vec3, t: number): Vec3 {
  * arbitrary direction. `up` is a reference the local x axis is made
  * perpendicular to; it must not be parallel to `b - a`.
  */
-export function frameAlong(a: Vec3, b: Vec3, up: Vec3 = [0, 1, 0]): (p: Vec3) => Vec3 {
+export function frameAlong(
+  a: Vec3,
+  b: Vec3,
+  up: Vec3 = [0, 1, 0],
+): (p: Vec3) => Vec3 {
   const u = normalize(sub(b, a));
-  const helper: Vec3 = Math.abs(u[0] * up[0] + u[1] * up[1] + u[2] * up[2]) < 0.95 ? up : [1, 0, 0];
+  const helper: Vec3 =
+    Math.abs(u[0] * up[0] + u[1] * up[1] + u[2] * up[2]) < 0.95
+      ? up
+      : [1, 0, 0];
   const e1 = normalize(cross(helper, u));
   const e2 = cross(u, e1);
   return ([x, y, z]) => [
@@ -265,16 +314,22 @@ export function tube(
   a: Vec3,
   b: Vec3,
   radius: number,
-  opts: { readonly segments?: number; readonly meridians?: number; readonly rings?: number } = {},
+  opts: {
+    readonly segments?: number;
+    readonly meridians?: number;
+    readonly rings?: number;
+  } = {},
 ): Strokes {
   const rings = Math.max(2, opts.rings ?? 2);
   const len = distance(a, b);
   const profile: P2[] = [];
-  for (let i = 0; i < rings; i++) profile.push([radius, (len * i) / (rings - 1)]);
+  for (let i = 0; i < rings; i++)
+    profile.push([radius, (len * i) / (rings - 1)]);
   const f = frameAlong(a, b);
-  return lathe(profile, { segments: opts.segments ?? 12, meridians: opts.meridians ?? 4 }).map((s) =>
-    s.map(f),
-  );
+  return lathe(profile, {
+    segments: opts.segments ?? 12,
+    meridians: opts.meridians ?? 4,
+  }).map((s) => s.map(f));
 }
 
 /**
@@ -287,7 +342,11 @@ export function tube(
 export function bentTube(
   path: readonly Vec3[],
   radius: number | readonly number[],
-  opts: { readonly segments?: number; readonly meridians?: number; readonly up?: Vec3 } = {},
+  opts: {
+    readonly segments?: number;
+    readonly meridians?: number;
+    readonly up?: Vec3;
+  } = {},
 ): Strokes {
   const segments = opts.segments ?? 10;
   const meridians = opts.meridians ?? 4;
@@ -296,12 +355,19 @@ export function bentTube(
   for (let i = 0; i < path.length; i++) {
     const prev = path[Math.max(0, i - 1)];
     const next = path[Math.min(path.length - 1, i + 1)];
-    const r = typeof radius === "number" ? radius : radius[Math.min(i, radius.length - 1)];
+    const r =
+      typeof radius === "number"
+        ? radius
+        : radius[Math.min(i, radius.length - 1)];
     // A frame centered on this very point, its y axis along the local
     // tangent (the chord from the previous point to the next).
     const tangent = sub(next, prev);
     const p = path[i];
-    const f = frameAlong(p, [p[0] + tangent[0], p[1] + tangent[1], p[2] + tangent[2]], up);
+    const f = frameAlong(
+      p,
+      [p[0] + tangent[0], p[1] + tangent[1], p[2] + tangent[2]],
+      up,
+    );
     const pts: Vec3[] = [];
     for (let k = 0; k <= segments; k++) {
       const ang = (Math.PI * 2 * k) / segments;
@@ -335,14 +401,25 @@ export function helix(
     const a = Math.cos(t) * radius;
     const b = Math.sin(t) * radius;
     points.push(
-      axis === "y" ? [cx + a, cy + h, cz + b] : axis === "z" ? [cx + a, cy + b, cz + h] : [cx + h, cy + a, cz + b],
+      axis === "y"
+        ? [cx + a, cy + h, cz + b]
+        : axis === "z"
+          ? [cx + a, cy + b, cz + h]
+          : [cx + h, cy + a, cz + b],
     );
   }
   return points;
 }
 
 /** A flat spiral in the given plane from `r0` out to `r1` — a violin scroll, a sousaphone coil seen edge-on. */
-export function spiral(center: Vec3, r0: number, r1: number, turns: number, plane: Plane, segmentsPerTurn = 16): SpatialStroke {
+export function spiral(
+  center: Vec3,
+  r0: number,
+  r1: number,
+  turns: number,
+  plane: Plane,
+  segmentsPerTurn = 16,
+): SpatialStroke {
   const n = Math.max(2, Math.round(turns * segmentsPerTurn));
   const [cx, cy, cz] = center;
   const points: Vec3[] = [];
@@ -351,7 +428,13 @@ export function spiral(center: Vec3, r0: number, r1: number, turns: number, plan
     const r = r0 + ((r1 - r0) * i) / n;
     const a = Math.cos(t) * r;
     const b = Math.sin(t) * r;
-    points.push(plane === "xy" ? [cx + a, cy + b, cz] : plane === "xz" ? [cx + a, cy, cz + b] : [cx, cy + b, cz + a]);
+    points.push(
+      plane === "xy"
+        ? [cx + a, cy + b, cz]
+        : plane === "xz"
+          ? [cx + a, cy, cz + b]
+          : [cx, cy + b, cz + a],
+    );
   }
   return points;
 }
@@ -364,7 +447,11 @@ function catmullRom(p0: P2, p1: P2, p2: P2, p3: P2, t: number): P2 {
   const t2 = t * t;
   const t3 = t2 * t;
   const f = (a: number, b: number, c: number, d: number) =>
-    0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+    0.5 *
+    (2 * b +
+      (-a + c) * t +
+      (2 * a - 5 * b + 4 * c - d) * t2 +
+      (-a + 3 * b - 3 * c + d) * t3);
   return [f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])];
 }
 
@@ -377,7 +464,8 @@ export function smoothClosed(control: readonly P2[], samples = 6): P2[] {
     const p1 = control[i];
     const p2 = control[(i + 1) % n];
     const p3 = control[(i + 2) % n];
-    for (let j = 0; j < samples; j++) out.push(catmullRom(p0, p1, p2, p3, j / samples));
+    for (let j = 0; j < samples; j++)
+      out.push(catmullRom(p0, p1, p2, p3, j / samples));
   }
   out.push(out[0]);
   return out;
@@ -393,7 +481,8 @@ export function smoothOpen(control: readonly P2[], samples = 6): P2[] {
     const p1 = control[i];
     const p2 = control[i + 1];
     const p3 = control[Math.min(n - 1, i + 2)];
-    for (let j = 0; j < samples; j++) out.push(catmullRom(p0, p1, p2, p3, j / samples));
+    for (let j = 0; j < samples; j++)
+      out.push(catmullRom(p0, p1, p2, p3, j / samples));
   }
   out.push(control[n - 1]);
   return out;
@@ -408,7 +497,8 @@ export function symmetric(half: readonly P2[], mirror: 0 | 1 = 1): P2[] {
   const back: P2[] = [];
   for (let i = half.length - 1; i >= 0; i--) {
     const p = half[i];
-    if (p[mirror] !== 0) back.push(mirror === 1 ? [p[0], -p[1]] : [-p[0], p[1]]);
+    if (p[mirror] !== 0)
+      back.push(mirror === 1 ? [p[0], -p[1]] : [-p[0], p[1]]);
   }
   return [...half, ...back];
 }
@@ -416,7 +506,11 @@ export function symmetric(half: readonly P2[], mirror: 0 | 1 = 1): P2[] {
 /** Lifts a 2D outline into a plane at `offset` along the plane's normal. */
 export function lift(outline: readonly P2[], plane: Plane, offset = 0): Vec3[] {
   return outline.map(([u, v]): Vec3 =>
-    plane === "xy" ? [u, v, offset] : plane === "xz" ? [u, offset, v] : [offset, v, u],
+    plane === "xy"
+      ? [u, v, offset]
+      : plane === "xz"
+        ? [u, offset, v]
+        : [offset, v, u],
   );
 }
 
@@ -425,21 +519,38 @@ export function lift(outline: readonly P2[], plane: Plane, offset = 0): Vec3[] {
  * the plane: both faces plus a post every `posts` points. A guitar body, a
  * piano rim, a bar.
  */
-export function extrude(outline: readonly P2[], thickness: number, plane: Plane, posts = 4): Strokes {
+export function extrude(
+  outline: readonly P2[],
+  thickness: number,
+  plane: Plane,
+  posts = 4,
+): Strokes {
   return extrudeBetween(outline, plane, -thickness / 2, thickness / 2, posts);
 }
 
 /** `extrude` between two explicit offsets along the plane's normal — a piano rim from y = 0.62 to y = 1.0. */
-export function extrudeBetween(outline: readonly P2[], plane: Plane, from: number, to: number, posts = 4): Strokes {
+export function extrudeBetween(
+  outline: readonly P2[],
+  plane: Plane,
+  from: number,
+  to: number,
+  posts = 4,
+): Strokes {
   const a = lift(outline, plane, from);
   const b = lift(outline, plane, to);
   const out: Strokes = [a, b];
-  for (let i = 0; i < outline.length - 1; i += posts) out.push(line(a[i], b[i]));
+  for (let i = 0; i < outline.length - 1; i += posts)
+    out.push(line(a[i], b[i]));
   return out;
 }
 
 /** A 3D polyline (or several) from 2D points in a plane, for open shapes like f-holes. */
-export function curve(control: readonly P2[], plane: Plane, offset = 0, samples = 6): SpatialStroke {
+export function curve(
+  control: readonly P2[],
+  plane: Plane,
+  offset = 0,
+  samples = 6,
+): SpatialStroke {
   return lift(smoothOpen(control, samples), plane, offset);
 }
 
@@ -448,12 +559,21 @@ export function curve(control: readonly P2[], plane: Plane, offset = 0, samples 
 // ---------------------------------------------------------------------------
 
 /** `count` points centered on `center`, `spacing` apart along `dir` (unit length not required). */
-export function spread(center: Vec3, dir: Vec3, count: number, spacing: number): Vec3[] {
+export function spread(
+  center: Vec3,
+  dir: Vec3,
+  count: number,
+  spacing: number,
+): Vec3[] {
   const d = normalize(dir);
   const out: Vec3[] = [];
   for (let i = 0; i < count; i++) {
     const t = (i - (count - 1) / 2) * spacing;
-    out.push([center[0] + d[0] * t, center[1] + d[1] * t, center[2] + d[2] * t]);
+    out.push([
+      center[0] + d[0] * t,
+      center[1] + d[1] * t,
+      center[2] + d[2] * t,
+    ]);
   }
   return out;
 }
